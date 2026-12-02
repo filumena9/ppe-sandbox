@@ -1,0 +1,759 @@
+commit aa0edf8504af8f783a6d64b10cb2889e175b947e
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Fri Nov 20 22:00:12 2026 +0100
+
+    Initial stage: added files
+---
+ stoop/experiment.js |  0
+ stoop/index.html    | 13 +++++++++++++
+ stoop/style.css     |  0
+ 3 files changed, 13 insertions(+)
+
+diff --git a/stoop/experiment.js b/stoop/experiment.js
+new file mode 100644
+index 0000000..e69de29
+diff --git a/stoop/index.html b/stoop/index.html
+new file mode 100644
+index 0000000..cc9a94f
+--- /dev/null
++++ b/stoop/index.html
+@@ -0,0 +1,13 @@
++<!DOCTYPE html>
++<html>
++  <head>
++    <title>My experiment</title>
++    <script src="https://unpkg.com/jspsych@8.3.0"></script>
++    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.2.0"></script>
++    <link href="https://unpkg.com/jspsych@8.3.0/css/jspsych.css" rel="stylesheet" type="text/css" />
++  </head>
++  <body></body>
++  <script>
++  </script>
++</html>
++
+diff --git a/stoop/style.css b/stoop/style.css
+new file mode 100644
+index 0000000..e69de29
+
+commit c7e8c0f1d851749e067dcd2c5d273322daebee08
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Fri Nov 20 22:05:44 2026 +0100
+
+    Add page skeleton
+---
+ stoop/index.html | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/stoop/index.html b/stoop/index.html
+index cc9a94f..e547390 100644
+--- a/stoop/index.html
++++ b/stoop/index.html
+@@ -1,13 +1,16 @@
+ <!DOCTYPE html>
+ <html>
+   <head>
+-    <title>My experiment</title>
++    <meta charset="utf-8">
++    <title>Stroop Task</title>
+     <script src="https://unpkg.com/jspsych@8.3.0"></script>
+     <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.2.0"></script>
+     <link href="https://unpkg.com/jspsych@8.3.0/css/jspsych.css" rel="stylesheet" type="text/css" />
++    <link rel="stylesheet" href="style.css">
+   </head>
+-  <body></body>
+-  <script>
+-  </script>
++  <body>
++     <script src="experiment.js"></script>
++  </body>
++ 
+ </html>
+ 
+
+commit 118d362e3750f70451ddaac1a47458c279924f58
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Fri Nov 20 22:29:46 2026 +0100
+
+    Add instructions to the page
+---
+ stoop/experiment.js | 37 +++++++++++++++++++++++++++++++++++++
+ stoop/style.css     | 11 +++++++++++
+ 2 files changed, 48 insertions(+)
+
+diff --git a/stoop/experiment.js b/stoop/experiment.js
+index e69de29..95caacb 100644
+--- a/stoop/experiment.js
++++ b/stoop/experiment.js
+@@ -0,0 +1,37 @@
++var jsPsych = initJsPsych();
++var timeline = [];
++
++var welcome = {
++  type: jsPsychHtmlKeyboardResponse,
++  stimulus: "Welcome to the Stoop Task experiment. Press any key to begin."
++};
++
++var mapping_legend = `
++  <div class="legend">
++    <span class="red">RED</span> = R &nbsp;
++    <span class="green">GREEN</span> = G &nbsp;
++    <span class="blue">BLUE</span> = B &nbsp;
++    <span class="yellow">YELLOW</span> = Y
++  </div>
++`;
++
++var instructions = {
++  type: jsPsychHtmlKeyboardResponse,
++  stimulus: `
++    <h2>Stroop Task</h2>
++    <p>In this experiment, you will see color names (red, green, blue, yellow) one at a time.</p>
++    <p>Each word is printed in a coloured ink. Respond to the <strong>ink colour</strong>,
++    not to what the word says.</p>
++    <p>For example, if you see <span class="blue">RED</span>, the ink is blue, so press <kbd>B</kbd>.</p>
++    ${mapping_legend}
++    <p>Respond as quickly and as accurately as you can.</p>
++    <p>Press any key to begin.</p>
++  `,
++  post_trial_gap: 2000
++};
++
++timeline.push(welcome);
++timeline.push(instructions);
++jsPsych.run(timeline);
++
++
+diff --git a/stoop/style.css b/stoop/style.css
+index e69de29..47b63f0 100644
+--- a/stoop/style.css
++++ b/stoop/style.css
+@@ -0,0 +1,11 @@
++body {
++  background-color: #111;   /* dark, so yellow stays readable */
++  color: #ddd;              /* default text colour */
++  font-family: Arial, sans-serif;
++}
++
++.red    { color: #ff3b30; }
++.green  { color: #34c759; }
++.blue   { color: #3b82f6; }
++.yellow { color: #ffd60a; }
++
+
+commit 7708bcaad11de833e47c3673ecca3b9bff1b4406
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Fri Nov 20 22:38:58 2026 +0100
+
+    Test one stimulus
+---
+ stoop/experiment.js | 23 ++++++++++++++++++++---
+ stoop/style.css     | 11 +++++++++++
+ 2 files changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/stoop/experiment.js b/stoop/experiment.js
+index 95caacb..f4e7c4e 100644
+--- a/stoop/experiment.js
++++ b/stoop/experiment.js
+@@ -6,8 +6,8 @@ var welcome = {
+   stimulus: "Welcome to the Stoop Task experiment. Press any key to begin."
+ };
+ 
+-var mapping_legend = `
+-  <div class="legend">
++var mapping_legend_instructions = `
++  <div class="instruction-mapping">
+     <span class="red">RED</span> = R &nbsp;
+     <span class="green">GREEN</span> = G &nbsp;
+     <span class="blue">BLUE</span> = B &nbsp;
+@@ -15,6 +15,15 @@ var mapping_legend = `
+   </div>
+ `;
+ 
++var mapping_legend = `
++  <div class="legend">
++    <div><kbd>R</kbd> red</div>
++    <div><kbd>G</kbd> green</div>
++    <div><kbd>B</kbd> blue</div>
++    <div><kbd>Y</kbd> yellow</div>
++  </div>
++`;
++
+ var instructions = {
+   type: jsPsychHtmlKeyboardResponse,
+   stimulus: `
+@@ -23,15 +32,23 @@ var instructions = {
+     <p>Each word is printed in a coloured ink. Respond to the <strong>ink colour</strong>,
+     not to what the word says.</p>
+     <p>For example, if you see <span class="blue">RED</span>, the ink is blue, so press <kbd>B</kbd>.</p>
+-    ${mapping_legend}
++    ${mapping_legend_instructions}
+     <p>Respond as quickly and as accurately as you can.</p>
+     <p>Press any key to begin.</p>
+   `,
+   post_trial_gap: 2000
+ };
+ 
++var test_trial = {
++  type: jsPsychHtmlKeyboardResponse,
++  stimulus: '<p class="stimulus blue">RED</p>',  
++  choices: ['r', 'g', 'b', 'y'],                 
++  prompt: mapping_legend                         
++};
++
+ timeline.push(welcome);
+ timeline.push(instructions);
++timeline.push(test_trial);
+ jsPsych.run(timeline);
+ 
+ 
+diff --git a/stoop/style.css b/stoop/style.css
+index 47b63f0..1c17433 100644
+--- a/stoop/style.css
++++ b/stoop/style.css
+@@ -4,6 +4,17 @@ body {
+   font-family: Arial, sans-serif;
+ }
+ 
++.legend {
++  position: fixed;
++  left: 2em;
++  top: 50%;
++  transform: translateY(-50%);
++  text-align: left;
++  font-size: 1.2em;
++  color: #ddd;  
++}
++.legend div { margin: 0.6em 0; }
++
+ .red    { color: #ff3b30; }
+ .green  { color: #34c759; }
+ .blue   { color: #3b82f6; }
+
+commit aef0871d06eb68eb9369ff00804357c42374bf19
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Sun Nov 22 17:06:48 2026 +0100
+
+    Created inongruent and congruent trials, added strop_trial, with a stimulus fucntion, choises, mapping legend and data. 
+    Created the congruent (word matches the ink) and incongruent trials. 
+    Repeated the congruent pairs 3 times so both conditions have 12 trials (using flatMap). 
+    Combined them into one list and randomized the order. 
+    Also changed the stimulus from one fixed word to a function that takes the word and ink colour from each trial (in a randomized order).
+---
+ stoop/experiment.js | 99 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+ stoop/style.css     |  4 +++
+ 2 files changed, 99 insertions(+), 4 deletions(-)
+
+diff --git a/stoop/experiment.js b/stoop/experiment.js
+index f4e7c4e..2caa607 100644
+--- a/stoop/experiment.js
++++ b/stoop/experiment.js
+@@ -1,9 +1,13 @@
+ var jsPsych = initJsPsych();
+ var timeline = [];
+ 
++var CONGRUENT_REPEATS = 3;       //4 congruent pairs x3 = 12 to match the 12 incongruent pairss
++var SETS_OF_TRIALS = 1;          //how many times the full 24-trial list is run
++var FIXATION_DURATION_MS = 500;
++
+ var welcome = {
+   type: jsPsychHtmlKeyboardResponse,
+-  stimulus: "Welcome to the Stoop Task experiment. Press any key to begin."
++  stimulus: "Welcome to the Stroop Task experiment. Press any key to begin."
+ };
+ 
+ var mapping_legend_instructions = `
+@@ -36,19 +40,106 @@ var instructions = {
+     <p>Respond as quickly and as accurately as you can.</p>
+     <p>Press any key to begin.</p>
+   `,
+-  post_trial_gap: 2000
++};
++
++var colours = [
++  { name: 'RED',    ink: 'red',    key: 'r' },
++  { name: 'GREEN',  ink: 'green',  key: 'g' },
++  { name: 'BLUE',   ink: 'blue',   key: 'b' },
++  { name: 'YELLOW', ink: 'yellow', key: 'y' }
++];
++
++
++var fixation = {
++  type: jsPsychHtmlKeyboardResponse,
++  stimulus: '<div style="font-size:60px;">+</div>',
++  choices: "NO_KEYS",
++  trial_duration: 1000,
+ };
+ 
+ var test_trial = {
+   type: jsPsychHtmlKeyboardResponse,
+-  stimulus: '<p class="stimulus blue">RED</p>',  
++  stimulus: '<p class="stroop-word blue">RED</p>',  
+   choices: ['r', 'g', 'b', 'y'],                 
+   prompt: mapping_legend                         
+ };
+ 
++//create congurent trials
++var congruent_trials = [];
++
++for (var colour of colours) {
++    congruent_trials.push({
++        word: colour.name,
++        ink: colour.ink,
++        condition: 'congruent',
++        correct_key: colour.key
++    });
++}
++
++
++
++//congruent_trials = 3 * congruent_trials we can't do this in js
++congruent_trials = congruent_trials.flatMap(trial =>
++  Array(CONGRUENT_REPEATS).fill(trial)
++);
++
++console.log(congruent_trials)
++console.log(congruent_trials.length)
++
++var incongruent_trials = [];
++
++for (var word_colour of colours) {
++    //to not have duplicate of what we have in congruent trials
++  for (var ink_colour of colours) {
++    if (word_colour.name !== ink_colour.name) {
++      incongruent_trials.push({
++        word: word_colour.name,
++        ink: ink_colour.ink,
++        condition: 'incongruent',
++        correct_key: ink_colour.key    
++      });
++    }
++  }
++}
++
++
++console.log(incongruent_trials)
++console.log(incongruent_trials.length)
++
++var trial_list = congruent_trials.concat(incongruent_trials);
++console.log(trial_list.length);  
++
++var stroop_trial = {
++  type: jsPsychHtmlKeyboardResponse,
++
++  stimulus: function() {
++    var word = jsPsych.evaluateTimelineVariable('word');
++    var ink = jsPsych.evaluateTimelineVariable('ink');
++
++    return `<p class="stroop-word ${ink}">${word}</p>`;
++  },
++
++  choices: ['r', 'g', 'b', 'y'],
++  prompt: mapping_legend,
++  data: {
++    task: 'stroop',
++    word: jsPsych.timelineVariable('word'),
++    ink: jsPsych.timelineVariable('ink'),
++    condition: jsPsych.timelineVariable('condition'),
++    correct_key: jsPsych.timelineVariable('correct_key')
++  }
++};
++
++var stroop_procedure = {
++  timeline: [stroop_trial],
++  timeline_variables: trial_list,
++  randomize_order: true
++};
++
+ timeline.push(welcome);
+ timeline.push(instructions);
+-timeline.push(test_trial);
++//timeline.push(test_trial);
++timeline.push(stroop_procedure);
+ jsPsych.run(timeline);
+ 
+ 
+diff --git a/stoop/style.css b/stoop/style.css
+index 1c17433..723d2e2 100644
+--- a/stoop/style.css
++++ b/stoop/style.css
+@@ -20,3 +20,7 @@ body {
+ .blue   { color: #3b82f6; }
+ .yellow { color: #ffd60a; }
+ 
++.stroop-word {
++    font-size: 80px;
++    font-weight: bold;
++}
+\ No newline at end of file
+
+commit 9b71c17eeef3f4e1a4790c39b72d5b6efbefb05e
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Sun Nov 22 19:20:01 2026 +0100
+
+    "Implement balanced Stroop experiment with results export"
+
+    Added a fixation cross between trials and set the duration to 1 second. 
+    Added a function to check if the response was correct and to save the trial number. 
+    Created the results screen showing the number of correct answers and accuracy. 
+    Also added a button to download the results as a CSV file with the needed columns.
+---
+ stoop/experiment.js | 62 +++++++++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 55 insertions(+), 7 deletions(-)
+
+diff --git a/stoop/experiment.js b/stoop/experiment.js
+index 2caa607..04db96e 100644
+--- a/stoop/experiment.js
++++ b/stoop/experiment.js
+@@ -1,9 +1,9 @@
+ var jsPsych = initJsPsych();
+ var timeline = [];
+ 
+-var CONGRUENT_REPEATS = 3;       //4 congruent pairs x3 = 12 to match the 12 incongruent pairss
+-var SETS_OF_TRIALS = 1;          //how many times the full 24-trial list is run
+-var FIXATION_DURATION_MS = 500;
++var CONGRUENT_REPEATS = 3;       //4 congruent pairs x3 = 12 to match the 12 incongruent pairss    //how many times the full 24-trial list is run
++var FIXATION_DURATION_MS = 1000;
++var stroop_trial_number = 0;
+ 
+ var welcome = {
+   type: jsPsychHtmlKeyboardResponse,
+@@ -54,7 +54,7 @@ var fixation = {
+   type: jsPsychHtmlKeyboardResponse,
+   stimulus: '<div style="font-size:60px;">+</div>',
+   choices: "NO_KEYS",
+-  trial_duration: 1000,
++  trial_duration: FIXATION_DURATION_MS,
+ };
+ 
+ var test_trial = {
+@@ -127,19 +127,67 @@ var stroop_trial = {
+     ink: jsPsych.timelineVariable('ink'),
+     condition: jsPsych.timelineVariable('condition'),
+     correct_key: jsPsych.timelineVariable('correct_key')
+-  }
++  },
++  on_finish: function(data) {
++  //data.correct = data.response === data.correct_key; be careul this doesn't work
++  data.correct = jsPsych.pluginAPI.compareKeys(data.response, data.correct_key);
++  stroop_trial_number++;
++  data.trial_number = stroop_trial_number;
++}
+ };
+ 
+ var stroop_procedure = {
+-  timeline: [stroop_trial],
++  timeline: [fixation,stroop_trial],
+   timeline_variables: trial_list,
+   randomize_order: true
+ };
+ 
++var results_screen = {
++  type: jsPsychHtmlKeyboardResponse,
++  stimulus: function () {
++    
++    var stroop_data = jsPsych.data.get().filter({task: 'stroop'});
++
++    var total_trials = stroop_data.count();
++
++    var correct_trials = stroop_data.filter({correct: true}).count();
++
++    var accuracy = (correct_trials / total_trials) * 100;
++    return `
++      <h2>Experiment complete!</h2>
++      <p>You answered ${correct_trials} out of ${total_trials} correctly.</p>
++      <p>Your accuracy was ${accuracy.toFixed(1)}%.</p>
++      <button id="download-button">Download results (CSV)</button>
++    `;
++  },
++  choices: 'NO_KEYS',
++  data: { task: 'results' },
++  on_load: function () {
++    document.getElementById('download-button').addEventListener('click', function () {
++      jsPsych.data.get()
++        .filter({ task: 'stroop' })
++        .filterColumns([
++            'trial_number',
++            'word',
++            'ink',
++            'condition',
++            'correct_key',
++            'response',
++            'correct',
++            'rt'
++            ])
++        .localSave('csv', 'stroop_results.csv');
++    });
++  }
++};
++
++
++
++
+ timeline.push(welcome);
+ timeline.push(instructions);
+ //timeline.push(test_trial);
+ timeline.push(stroop_procedure);
++timeline.push(results_screen);
+ jsPsych.run(timeline);
+ 
+-
+
+commit bba00ea3dfdf3f440c77ff9fe45883f294981d38
+Author: ena.zoric <ena.zoric@icloud.com>
+Date:   Sun Nov 22 19:28:02 2026 +0100
+
+    Add a checker code to test if all the needed data at the end of the experiment is there
+---
+ stoop/check_data.py | 245 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 245 insertions(+)
+
+diff --git a/stoop/check_data.py b/stoop/check_data.py
+new file mode 100644
+index 0000000..553660a
+--- /dev/null
++++ b/stoop/check_data.py
+@@ -0,0 +1,245 @@
++"""Check a Stroop results file (CSV downloaded from the results screen).
++
++Usage (from the stroop folder):
++    python3 check_data.py                       # newest stroop_results*.csv in this folder or ~/Downloads
++    python3 check_data.py path/to/file.csv      # a specific file
++
++The expected numbers are NOT typed here. The number of repeats is read from
++experiment.js (CONGRUENT_REPEATS and, if present, REPETITIONS), so changing
++the design there changes what this script expects.
++
++The colour names and keys ARE written out here on purpose, separately from
++experiment.js, so the check does not simply repeat whatever the experiment does.
++
++It checks the saved file only. It cannot prove that the right word and ink
++appeared on screen.
++"""
++import csv
++import glob
++import os
++import re
++import sys
++from collections import Counter
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++EXPERIMENT_JS = os.path.join(HERE, "experiment.js")
++
++EXPECTED_COLUMNS = ["trial_number", "word", "ink", "condition",
++                    "correct_key", "response", "correct", "rt"]
++
++# word shown -> ink class -> key. Written out separately from experiment.js.
++COLOURS = [
++    {"word": "RED",    "ink": "red",    "key": "r"},
++    {"word": "GREEN",  "ink": "green",  "key": "g"},
++    {"word": "BLUE",   "ink": "blue",   "key": "b"},
++    {"word": "YELLOW", "ink": "yellow", "key": "y"},
++]
++KEY_FOR_INK = {c["ink"]: c["key"] for c in COLOURS}
++INK_FOR_WORD_UPPER = {c["word"]: c["ink"] for c in COLOURS}
++
++
++def read_constant(name, default=None):
++    """Read `var NAME = 3;` from experiment.js and return 3."""
++    with open(EXPERIMENT_JS, encoding="utf-8") as file:
++        text = file.read()
++    match = re.search(r"^\s*(?:var|let|const)\s+" + name + r"\s*=\s*(\d+)", text, re.MULTILINE)
++    if match:
++        return int(match.group(1))
++    if default is not None:
++        return default
++    raise SystemExit(f"Could not find {name} in {EXPERIMENT_JS}")
++
++
++def read_csv(path):
++    with open(path, newline="", encoding="utf-8") as file:
++        reader = csv.DictReader(file)
++        return reader.fieldnames, list(reader)
++
++
++def expected_design():
++    """Return the numbers the design should produce, from experiment.js."""
++    congruent_repeats = read_constant("CONGRUENT_REPEATS")
++    repetitions = read_constant("REPETITIONS", default=1)
++    n = len(COLOURS)
++    return {
++        "repetitions": repetitions,
++        "congruent_repeats": congruent_repeats,
++        "congruent": n * congruent_repeats * repetitions,
++        "incongruent": n * (n - 1) * repetitions,
++        "per_congruent_pair": congruent_repeats * repetitions,
++        "per_incongruent_pair": repetitions,
++        "per_ink": (congruent_repeats + (n - 1)) * repetitions,
++    }
++
++
++# Every check takes (fieldnames, rows, design) and returns a list of problems.
++
++def check_columns(fieldnames, rows, design):
++    if fieldnames == EXPECTED_COLUMNS:
++        return []
++    return [f"columns are {fieldnames}, expected {EXPECTED_COLUMNS}"]
++
++
++def check_row_count(fieldnames, rows, design):
++    expected = design["congruent"] + design["incongruent"]
++    if len(rows) == expected:
++        return []
++    return [f"{len(rows)} rows, expected {expected}"]
++
++
++def check_condition_counts(fieldnames, rows, design):
++    counts = Counter(row["condition"] for row in rows)
++    problems = []
++    for condition in ("congruent", "incongruent"):
++        if counts[condition] != design[condition]:
++            problems.append(f"{condition}: {counts[condition]} trials, expected {design[condition]}")
++    for other in sorted(set(counts) - {"congruent", "incongruent"}):
++        problems.append(f"unknown condition label {other!r}")
++    return problems
++
++
++def check_condition_matches_word_and_ink(fieldnames, rows, design):
++    problems = []
++    for row in rows:
++        word_ink = INK_FOR_WORD_UPPER.get(row["word"])
++        if word_ink is None:
++            problems.append(f"trial {row['trial_number']}: unknown word {row['word']!r}")
++            continue
++        expected = "congruent" if word_ink == row["ink"] else "incongruent"
++        if row["condition"] != expected:
++            problems.append(f"trial {row['trial_number']}: {row['word']} in {row['ink']} ink "
++                            f"is labelled {row['condition']}, should be {expected}")
++    return problems
++
++
++def check_each_pair_count(fieldnames, rows, design):
++    """Every word x ink combination must appear the right number of times."""
++    counts = Counter((row["word"], row["ink"]) for row in rows)
++    problems = []
++    for word_colour in COLOURS:
++        for ink_colour in COLOURS:
++            pair = (word_colour["word"], ink_colour["ink"])
++            congruent = word_colour["ink"] == ink_colour["ink"]
++            expected = design["per_congruent_pair"] if congruent else design["per_incongruent_pair"]
++            if counts[pair] != expected:
++                problems.append(f"{pair[0]} in {pair[1]} ink: {counts[pair]} trials, expected {expected}")
++    return problems
++
++
++def check_ink_balance(fieldnames, rows, design):
++    counts = Counter(row["ink"] for row in rows)
++    return [f"ink {c['ink']}: {counts[c['ink']]} trials, expected {design['per_ink']}"
++            for c in COLOURS if counts[c["ink"]] != design["per_ink"]]
++
++
++def check_correct_key(fieldnames, rows, design):
++    """correct_key must be the key of the INK colour (not of the word)."""
++    problems = []
++    for row in rows:
++        expected = KEY_FOR_INK.get(row["ink"])
++        if row["correct_key"] != expected:
++            problems.append(f"trial {row['trial_number']}: ink {row['ink']} has correct_key "
++                            f"{row['correct_key']!r}, expected {expected!r}")
++    return problems
++
++
++def check_responses_present_and_valid(fieldnames, rows, design):
++    valid = set(KEY_FOR_INK.values())
++    return [f"trial {row['trial_number']}: response {row['response']!r} is not one of {sorted(valid)}"
++            for row in rows if row["response"].lower() not in valid]
++
++
++def check_correct_column(fieldnames, rows, design):
++    """correct must be true exactly when response equals correct_key."""
++    problems = []
++    for row in rows:
++        should_be = row["response"].lower() == row["correct_key"].lower()
++        saved = row["correct"].strip().lower()
++        if saved not in ("true", "false"):
++            problems.append(f"trial {row['trial_number']}: correct is {row['correct']!r}, not true/false")
++        elif (saved == "true") != should_be:
++            problems.append(f"trial {row['trial_number']}: response {row['response']!r}, "
++                            f"correct_key {row['correct_key']!r}, but correct = {saved}")
++    return problems
++
++
++def check_trial_numbers(fieldnames, rows, design):
++    found = [row["trial_number"] for row in rows]
++    expected = [str(number) for number in range(1, len(rows) + 1)]
++    if found == expected:
++        return []
++    return [f"trial_number column is {found[:8]}..., expected 1, 2, 3, ... in order"]
++
++
++def check_reaction_times(fieldnames, rows, design):
++    bad = []
++    for row in rows:
++        try:
++            if float(row["rt"]) <= 0:
++                bad.append(row["trial_number"])
++        except ValueError:
++            bad.append(row["trial_number"])
++    return [f"missing or invalid rt on trials {bad[:8]}"] if bad else []
++
++
++CHECKS = [
++    ("columns are the expected ones", check_columns),
++    ("number of rows matches the design", check_row_count),
++    ("congruent / incongruent counts", check_condition_counts),
++    ("condition label matches word and ink", check_condition_matches_word_and_ink),
++    ("each word x ink pair appears the right number of times", check_each_pair_count),
++    ("each ink appears equally often", check_ink_balance),
++    ("correct_key matches the ink colour", check_correct_key),
++    ("responses are present and valid keys", check_responses_present_and_valid),
++    ("correct agrees with response and correct_key", check_correct_column),
++    ("trial numbers are 1, 2, 3, ... in order", check_trial_numbers),
++    ("reaction times are present", check_reaction_times),
++]
++
++
++def find_default_file():
++    candidates = []
++    for folder in (HERE, os.getcwd(), os.path.expanduser("~/Downloads")):
++        candidates += glob.glob(os.path.join(folder, "stroop_results*.csv"))
++    return max(candidates, key=os.path.getmtime) if candidates else None
++
++
++def main(argv):
++    path = argv[1] if len(argv) > 1 else find_default_file()
++    if not path:
++        print("No stroop_results*.csv found. Pass a file name as an argument.")
++        return 2
++    print(f"Checking {path}")
++
++    design = expected_design()
++    print(f"Design from experiment.js: CONGRUENT_REPEATS = {design['congruent_repeats']}, "
++          f"REPETITIONS = {design['repetitions']} -> {design['congruent'] + design['incongruent']} trials expected")
++
++    fieldnames, rows = read_csv(path)
++    if not rows:
++        print("FAIL  file contains no data rows")
++        return 1
++
++    column_problems = check_columns(fieldnames, rows, design)
++    if column_problems:
++        print("FAIL  columns are the expected ones")
++        print(f"        - {column_problems[0]}")
++        print("The other checks need these columns, so they were not run.")
++        return 1
++
++    failed = 0
++    for description, check in CHECKS:
++        problems = check(fieldnames, rows, design)
++        print(f"{'PASS' if not problems else 'FAIL'}  {description}")
++        for problem in problems[:5]:
++            print(f"        - {problem}")
++        if len(problems) > 5:
++            print(f"        - ... and {len(problems) - 5} more")
++        failed += bool(problems)
++
++    print("All checks passed." if failed == 0 else f"{failed} check(s) failed.")
++    return 0 if failed == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv))
